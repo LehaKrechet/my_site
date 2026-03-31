@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Простой сайт на Python</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            text-align: center;
+        }
+        .time {
+            text-align: center;
+            font-size: 24px;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 5px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Добро пожаловать на мой сайт!</h1>
+        <p>Это простейший сайт с бекендом на Python (Flask) и Nginx.</p>
+        
+        <div class="time">
+            <strong>Текущее время на сервере:</strong><br>
+            <span id="current-time">Загрузка...</span>
+        </div>
+        
+        <div>
+            <input type="text" id="name-input" placeholder="Введите ваше имя" style="padding: 5px; width: 200px;">
+            <button onclick="sayHello()">Сказать привет</button>
+            <div id="hello-result" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        // Получаем текущее время
+        function getCurrentTime() {
+            fetch('/api/time')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('current-time').textContent = data.time;
+                })
+                .catch(error => {
+                    console.error('Ошибка:', error);
+                    document.getElementById('current-time').textContent = 'Ошибка загрузки';
+                });
+        }
+        
+        // Приветствие
+        function sayHello() {
+            const name = document.getElementById('name-input').value;
+            if (!name) {
+                alert('Пожалуйста, введите имя');
+                return;
+            }
+            
+            fetch(`/api/hello/${name}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('hello-result').textContent = data.message;
+                })
+                .catch(error => {
+                    console.error('Ошибка:', error);
+                    document.getElementById('hello-result').textContent = 'Ошибка';
+                });
+        }
+        
+        // Загружаем время при открытии страницы и обновляем каждую секунду
+        getCurrentTime();
+        setInterval(getCurrentTime, 1000);
+    </script>
+</body>
+</html>
